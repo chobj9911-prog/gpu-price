@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>그래픽카드 시세 트래커</title>
+<meta name="description" content="GTX 1050부터 RTX 5090까지 지포스 그래픽카드의 국내 평균 시세를 매일 자동으로 갱신합니다.">
+<meta property="og:title" content="그래픽카드 시세 트래커">
+<meta property="og:description" content="지포스 GTX 1050~RTX 5090 국내 평균가·최저가를 매일 갱신">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#111312);--panel:light-dark(#fff,#1a1d1b);--ink:light-dark(#121412,#eef0ec);--mute:light-dark(#5b615c,#9aa29c);--line:light-dark(#dde1db,#2a2f2c);--acc:light-dark(#4d8a00,#8fd11c);--accbg:light-dark(#e9f4d6,#22300f);--up:light-dark(#c4281c,#ff6b5e);--down:light-dark(#1f6fc4,#6fb0ff);--warn:light-dark(#9a6a00,#e8b400);--hero:#111312}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--acc)}
+nav{background:var(--hero);color:#eef0ec;border-bottom:1px solid #2a2f2c}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+nav b{font-size:18px}nav b i{font-style:normal;color:#8fd11c}
+nav a{color:#b9c1bb;text-decoration:none;font-size:15px}nav a:hover{color:#fff}
+nav span{margin-left:auto;font-size:13px;color:#9aa29c}
+.hero{background:var(--hero);color:#eef0ec}
+.hero a{color:#8fd11c}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.08;margin:0 0 14px;letter-spacing:-.02em;font-weight:800}
+.hero p{color:#b9c1bb;margin:0 0 20px;max-width:46ch}
+label.l{display:block;font-size:13px;color:#9aa29c;margin-bottom:6px}
+select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px}
+.hero select{background:#1a1d1b;color:#eef0ec;border-color:#3a403c;width:100%}
+:focus-visible{outline:3px solid #8fd11c;outline-offset:2px}
+.big{font-size:clamp(40px,6vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:22px 0 8px;font-variant-numeric:tabular-nums}
+.big small{font-size:.36em;font-weight:600;color:#9aa29c;margin-left:6px;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:18px;font-size:14px;color:#9aa29c;border-top:1px solid #2a2f2c;padding-top:16px}
+.facts strong{display:block;color:#eef0ec;font-size:16px}
+.buy{margin:16px 0 0;padding:0;list-style:none;font-size:14px}
+.buy li{display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid #2a2f2c}
+.buy a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buy b{white-space:nowrap}
+.chart{background:#1a1d1b;border-radius:16px;padding:18px 18px 10px;display:flex;flex-direction:column}
+.chart h2{font-size:17px;margin:0;color:#eef0ec}
+.chart .sub{font-size:13px;color:#9aa29c}
+#big{width:100%;height:clamp(260px,32vw,360px);display:block;margin-top:auto}
+.xk{display:flex;gap:16px;font-size:13px;color:#9aa29c;padding:6px 0}
+.xk i{display:inline-block;width:14px;height:3px;background:#8fd11c;vertical-align:middle;margin-right:6px}
+.xk i.mn{background:#6fb0ff}
+.up{color:var(--up)}.dn{color:var(--down)}
+.hero .up{color:#ff6b5e}.hero .dn{color:#6fb0ff}
+h2.sec{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:72ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tools input[type=search]{flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#111312);font-weight:700}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.on td{background:var(--accbg)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:light-dark(#f2f6ec,#202620)}
+td.m{font-weight:700}
+td.m em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);margin-left:6px;padding:1px 7px;border:1px solid var(--line);border-radius:999px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--accbg);color:var(--acc)}
+.tag.u{background:light-dark(#e3edf9,#0f2236);color:var(--down)}
+.tag.s{background:light-dark(#fbf1d9,#2e2608);color:var(--warn)}
+.star{font:inherit;min-height:36px;min-width:36px;border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer}
+.star[aria-pressed=true]{color:#e8b400}
+.empty{padding:30px;text-align:center;color:var(--mute);white-space:normal}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{background:var(--panel);border-radius:14px;padding:18px}
+.how b{display:block;font-size:17px;margin-bottom:4px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+footer{background:var(--hero);color:#9aa29c;font-size:14px}
+footer a{color:#8fd11c}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>GPU<i>시세</i></b><a href="#prices">시세표</a><a href="#how">계산 방법</a><span id="upd">불러오는 중…</span></div></nav>
+
+<header class="hero band"><div class="wrap">
+  <div>
+    <h1 id="head">지포스 그래픽카드 국내 시세, 매일 갱신</h1>
+    <p>GTX 1050부터 RTX 5090까지, 모델마다 가장 싼 상품 10개의 평균가입니다. 매일 아침 9시에 자동으로 업데이트됩니다.</p>
+    <label class="l" for="sel">모델 선택</label><select id="sel"></select>
+    <div class="big" id="price">–</div>
+    <div id="chg" style="font-size:15px;color:#9aa29c"></div>
+    <div class="facts" id="facts"></div>
+    <ul class="buy" id="buy"></ul>
+  </div>
+  <div class="chart">
+    <h2 id="ctitle">가격 추이</h2>
+    <div class="sub">하루 한 번 기록한 평균가와 최저가 (원)</div>
+    <svg id="big" role="img" aria-label="가격 추이 차트"></svg>
+    <div class="xk"><span><i></i>평균가 (10개)</span><span><i class="mn"></i>최저가</span></div>
+  </div>
+</div></header>
+
+<section class="band" id="prices"><div class="wrap">
+  <h2 class="sec">전 모델 시세표</h2>
+  <p class="lede">행을 누르면 위에 추이가 나옵니다. ‘중고 포함’은 새 제품이 거의 없어 중고 매물까지 넣어 계산한 값, ‘지난 자료’는 오늘 수집에 실패해 이전 값을 보여주는 경우입니다.</p>
+  <div class="tools">
+    <input id="q" type="search" placeholder="모델 검색 (예: 4070, 16GB)" aria-label="모델 검색">
+    <select id="sort" aria-label="정렬">
+      <option value="gen">세대순</option><option value="pd">가격 높은순</option><option value="pa">가격 낮은순</option>
+      <option value="ch">어제보다 많이 오른 순</option><option value="x">출시가 대비 배수순</option>
+    </select>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)">환율 ₩/$ <input id="fx" type="number" value="1450" min="900" max="2500" step="10" style="width:100px"></label>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>모델</th><th>평균가</th><th>최저가</th><th>어제 대비</th><th>출시가 대비</th><th>상품 수</th><th>구분</th><th></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="8" class="empty">불러오는 중…</td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap">
+  <h2 class="sec">계산 방법</h2>
+  <div class="how">
+    <div><b>1. 매일 수집</b><p>매일 오전 9시, 네이버 쇼핑 검색 API에서 모델마다 그래픽카드 상품을 최대 100개 가져옵니다.</p></div>
+    <div><b>2. 걸러내기</b><p>모델명이 정확히 맞는 그래픽카드만 남기고 노트북·완본체·부품·매입 글과, 중앙값의 절반 미만·3배 초과 가격은 뺍니다.</p></div>
+    <div><b>3. 평균 내기</b><p>남은 것 중 가장 싼 10개의 평균이 ‘평균가’, 그중 가장 싼 값이 ‘최저가’입니다. 새 제품이 3개 미만이면 중고까지 포함합니다.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  가격 정보: 네이버 쇼핑 검색 API. 독립적으로 운영하는 시세 정리 페이지이며 엔비디아·네이버·판매처와 관계없습니다. 실제 판매가는 판매처에서 꼭 다시 확인하세요.
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>n==null?'–':'₩'+Math.round(n).toLocaleString('ko-KR');
+const man=n=>(n/10000).toLocaleString('ko-KR',{maximumFractionDigits:n>=1e7?0:1})+'만';
+const pct=x=>x==null?'–':(x>0?'+':'')+(x*100).toFixed(1)+'%';
+const cls=x=>x>0.0005?'up':x<-0.0005?'dn':'';
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const SERIES=['전체','관심','RTX 50','RTX 40','RTX 30','RTX 20','GTX 16','GTX 10'];
+let D=[],H={dates:[],avg:{},min:{}};
+let st={sel:store('gpu.sel')||'RTX 5090',f:store('gpu.f')||'전체',fav:new Set(store('gpu.fav')||[])};
+if(!SERIES.includes(st.f))st.f='전체';
+const fx=()=>{const v=+$('fx').value;return v>=500?v:1450};
+const mult=d=>d.avg?d.avg/(d.msrp*fx()):null;
+const series=(name,k)=>(H[k][name]||[]);
+function prevChange(d){const a=series(d.name,'avg').filter(v=>v!=null);return a.length>1&&d.avg&&!d.stale?d.avg/a[a.length-2]-1:null}
+const cur=()=>D.find(d=>d.name===st.sel)||D[0];
+
+function hero(){
+  const d=cur();if(!d)return;st.sel=d.name;$('sel').value=d.name;
+  const kind=d.stale?'지난 자료':d.used?'중고 포함':'새 제품';
+  $('price').innerHTML=d.avg?won(d.avg)+`<small>평균 · ${esc(kind)}</small>`:'자료 없음';
+  const c=prevChange(d);
+  $('chg').innerHTML=c==null?'':`어제보다 <b class="${cls(c)}">${pct(c)}</b>`;
+  const x=mult(d);
+  $('facts').innerHTML=`<div>최저가<strong>${won(d.min)}</strong></div><div>평균에 쓴 상품<strong>${d.n??0}개${d.found?` / 찾은 ${esc(d.found)}개`:''}</strong></div><div>출시<strong>${esc(d.year)}년 · $${esc(d.msrp)}</strong></div><div>출시가 대비<strong>${x?x.toFixed(2)+'배':'–'}</strong></div>`;
+  $('buy').innerHTML=(d.cheapest||[]).map(r=>`<li><a href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener nofollow">${esc(r.title)}</a><b>${won(r.price)}</b></li>`).join('');
+  $('ctitle').textContent=d.name+' 가격 추이';
+  draw();
+}
+
+function draw(){
+  const svg=$('big'),W=svg.clientWidth||600,Hh=svg.clientHeight||280,d=cur();if(!d)return;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const A=series(d.name,'avg'),M=series(d.name,'min'),ds=H.dates;
+  const all=[...A,...M].filter(v=>v!=null);
+  if(all.length<2||ds.length<2){svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" fill="#9aa29c" font-size="15">기록이 이틀 이상 쌓이면 추이가 나타납니다</text>`;return}
+  const L=58,R=16,T=16,B=28,lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.15||hi*.05,y0=lo-pad,y1=hi+pad;
+  const x=i=>L+i*(W-L-R)/(ds.length-1),y=v=>T+(1-(v-y0)/(y1-y0))*(Hh-T-B);
+  const path=a=>a.map((v,i)=>v==null?null:[x(i),y(v)]).reduce((s,p,i,arr)=>p?s+(arr[i-1]?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1):s,'');
+  const grid=[0,1,2,3].map(k=>{const v=y0+(y1-y0)*k/3;return `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2f2c"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#9aa29c">${man(v)}</text>`}).join('');
+  const n=Math.max(2,Math.floor((W-L-R)/90)),step=Math.ceil(ds.length/n);
+  const xl=ds.map((t,i)=>(i%step&&i!==ds.length-1)?'':`<text x="${x(i)}" y="${Hh-8}" text-anchor="${i===ds.length-1?'end':'middle'}" font-size="12" fill="#9aa29c">${esc(t.slice(5).replace('-','/'))}</text>`).join('');
+  svg.innerHTML=grid+xl+`<path d="${path(M)}" fill="none" stroke="#6fb0ff" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(A)}" fill="none" stroke="#8fd11c" stroke-width="3" stroke-linejoin="round"/>`;
+}
+const ro=new ResizeObserver(draw);ro.observe($('big'));
+
+function chips(){$('chips').innerHTML=SERIES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${st.f===s}">${s==='관심'?'★ 관심 '+st.fav.size:s}</button>`).join('')}
+
+function table(){
+  if(!D.length)return;
+  const q=$('q').value.trim().toLowerCase().replace(/\s+/g,'');
+  let r=D.filter(d=>(st.f==='전체'||(st.f==='관심'?st.fav.has(d.name):d.series===st.f))&&(!q||(d.name+d.vram+d.series).toLowerCase().replace(/\s+/g,'').includes(q)));
+  const k=$('sort').value,z=v=>v??-Infinity;
+  if(k==='pd')r.sort((a,b)=>z(b.avg)-z(a.avg));
+  if(k==='pa')r.sort((a,b)=>(a.avg??Infinity)-(b.avg??Infinity));
+  if(k==='ch')r.sort((a,b)=>z(prevChange(b))-z(prevChange(a)));
+  if(k==='x')r.sort((a,b)=>z(mult(b))-z(mult(a)));
+  $('rows').innerHTML=r.length?r.map(d=>{const c=prevChange(d),x=mult(d);return `<tr data-n="${esc(d.name)}" class="${d.name===st.sel?'on':''}">
+    <td class="m">${esc(d.name)}<em>${esc(d.vram)}</em></td><td><b>${won(d.avg)}</b></td><td>${won(d.min)}</td>
+    <td class="${cls(c)}">${pct(c)}</td><td>${x?x.toFixed(2)+'배':'–'}</td><td>${esc(d.n??0)}</td>
+    <td>${d.stale?'<span class="tag s">지난 자료</span>':d.used?'<span class="tag u">중고 포함</span>':'<span class="tag">새 제품</span>'}</td>
+    <td><button type="button" class="star" aria-pressed="${st.fav.has(d.name)}" aria-label="${esc(d.name)} 관심 등록">★</button></td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${st.f==='관심'?'아직 관심 모델이 없습니다. 표의 ★을 눌러 추가하세요.':'검색 결과가 없습니다.'}</td></tr>`;
+}
+
+const pick=n=>{st.sel=n;store('gpu.sel',n);hero();table()};
+$('sel').addEventListener('change',e=>pick(e.target.value));
+$('q').addEventListener('input',table);
+$('sort').addEventListener('change',table);
+$('fx').addEventListener('input',()=>{hero();table()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.f=b.dataset.s;store('gpu.f',st.f);chips();table()});
+$('rows').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-n]');if(!tr)return;const n=tr.dataset.n;
+  if(e.target.closest('.star')){st.fav.has(n)?st.fav.delete(n):st.fav.add(n);store('gpu.fav',[...st.fav]);chips();table();return}
+  pick(n);document.querySelector('.hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+
+chips();
+Promise.all([fetch('data/latest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null),fetch('data/history.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)]).catch(()=>[null,null]).then(([l,h])=>{
+  if(!l||!l.models){$('upd').textContent='아직 수집된 자료가 없습니다';$('rows').innerHTML='<tr><td colspan="8" class="empty">첫 자동 수집이 끝나면 여기에 시세가 나타납니다.</td></tr>';return}
+  D=l.models;if(h&&h.dates)H=h;
+  $('upd').textContent='마지막 갱신 '+l.updated;
+  const groups=[...new Set(D.map(d=>d.series))];
+  $('sel').innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">${D.filter(d=>d.series===g).map(d=>`<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('')}</optgroup>`).join('');
+  const t=D.find(d=>d.name==='RTX 5090');
+  if(t&&t.avg&&t.msrp)$('head').textContent=`RTX 5090 평균 ${man(t.avg)} 원, 출시가의 ${(t.avg/(t.msrp*1450)).toFixed(1)}배`;
+  hero();table();
+});
+}
+</script>
+</body>
+</html>
